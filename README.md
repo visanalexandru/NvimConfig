@@ -1,50 +1,27 @@
 # Setup
 
-## Get neovim: 
+Neovim + tmux configuration. Works on Linux (apt, dnf or pacman) and macOS (Homebrew).
 
-- Install the dependencies:
-
-```
-sudo apt-get install ninja-build gettext cmake unzip curl
-```
-- Clone the source code:
+## Install
 
 ```
-git clone https://github.com/neovim/neovim
+./install.sh
 ```
 
-- Build
+The script:
 
-```
-cd neovim && make CMAKE_BUILD_TYPE=RelWithDebInfo
-```
+- installs `neovim`, `tmux`, `ripgrep` and `git` with your system's package manager (skipping anything already installed),
+- symlinks `~/.config/nvim` to this repo and `~/.tmux.conf` to `tmux.conf` (existing files are backed up),
+- installs [packer.nvim](https://github.com/wbthomason/packer.nvim) and syncs the plugins headlessly.
 
-- Install
+Note: on older apt-based distros the packaged Neovim can be outdated; use the
+[neovim PPA](https://launchpad.net/~neovim-ppa/+archive/ubuntu/stable) or a
+[release binary](https://github.com/neovim/neovim/releases) if you need a newer version.
 
-```
-sudo make install
-```
+## LSP config (optional)
 
-## Get packer:
-
-```
-git clone --depth 1 https://github.com/wbthomason/packer.nvim\
- ~/.local/share/nvim/site/pack/packer/start/packer.nvim
-```
-
-## Sync plugins:
-
-Start `neovim` and run `:PackerSync`. Restart neovim to load the plugins.
-
-## Install `ripgrep`
-
-Telescope's `live-grep` requires `ripgrep`:
-
-```
-sudo apt-get install ripgrep
-```
-
-## LSP config
+Enabled language servers are listed in `lua/config/lsp.lua`. To use another LSP,
+install its server binary and add a `vim.lsp.enable("<server>")` line there.
 
 - Clangd:
 
