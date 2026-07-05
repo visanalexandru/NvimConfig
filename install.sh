@@ -46,6 +46,40 @@ install_packages() {
     esac
 }
 
+# The config needs nvim >= 0.11 (completeopt "popup" flag, vim.lsp.enable);
+# distro packages are often older, so fall back to the official release binary.
+NVIM_MIN_VERSION="0.11.0"
+
+nvim_version_ok() {
+    command -v nvim >/dev/null 2>&1 || return 1
+    local ver
+    ver="$(nvim --version | sed -n '1s/^NVIM v\([0-9][0-9.]*\).*/\1/p')"
+    [ -n "$ver" ] || return 1
+    [ "$(printf '%s\n' "$NVIM_MIN_VERSION" "$ver" | sort -V | head -n1)" = "$NVIM_MIN_VERSION" ]
+}
+
+install_nvim_release() {
+    local asset
+    case "$(uname -s)-$(uname -m)" in
+        Linux-x86_64)  asset="nvim-linux-x86_64" ;;
+        Linux-aarch64) asset="nvim-linux-arm64" ;;
+        Darwin-arm64)  asset="nvim-macos-arm64" ;;
+        Darwin-x86_64) asset="nvim-macos-x86_64" ;;
+        *) die "packaged nvim is older than $NVIM_MIN_VERSION and there is no release binary for $(uname -s)-$(uname -m)" ;;
+    esac
+    info "Packaged nvim is older than $NVIM_MIN_VERSION; installing the latest release to /opt/$asset"
+    curl -fL "https://github.com/neovim/neovim/releases/latest/download/$asset.tar.gz" \
+        -o "/tmp/$asset.tar.gz"
+    if [ "$(uname -s)" = "Darwin" ]; then
+        xattr -c "/tmp/$asset.tar.gz" 2>/dev/null || true
+    fi
+    $SUDO rm -rf "/opt/$asset"
+    $SUDO tar xzf "/tmp/$asset.tar.gz" -C /opt
+    rm -f "/tmp/$asset.tar.gz"
+    $SUDO ln -sf "/opt/$asset/bin/nvim" /usr/local/bin/nvim
+    info "Linked /usr/local/bin/nvim -> /opt/$asset/bin/nvim"
+}
+
 # link <target> <link-path>: symlink, backing up whatever is already there
 link() {
     local target="$1" link_path="$2"
@@ -65,6 +99,8 @@ link() {
 
 # command-to-check:package-to-install pairs
 install_packages nvim:neovim tmux:tmux rg:ripgrep git:git
+
+nvim_version_ok || install_nvim_release
 
 link "$REPO_DIR" "$HOME/.config/nvim"
 link "$REPO_DIR/tmux.conf" "$HOME/.tmux.conf"

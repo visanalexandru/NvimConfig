@@ -14,9 +14,10 @@ The script:
 - symlinks `~/.config/nvim` to this repo and `~/.tmux.conf` to `tmux.conf` (existing files are backed up),
 - installs [packer.nvim](https://github.com/wbthomason/packer.nvim) and syncs the plugins headlessly.
 
-Note: on older apt-based distros the packaged Neovim can be outdated; use the
-[neovim PPA](https://launchpad.net/~neovim-ppa/+archive/ubuntu/stable) or a
-[release binary](https://github.com/neovim/neovim/releases) if you need a newer version.
+The config requires Neovim >= 0.11 (`completeopt` "popup" flag, `vim.lsp.enable`).
+If the packaged Neovim is older (e.g. apt on Ubuntu), the script automatically
+installs the latest [release binary](https://github.com/neovim/neovim/releases)
+to `/opt` and links it as `/usr/local/bin/nvim`.
 
 ## LSP config (optional)
 
